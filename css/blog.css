@@ -1,0 +1,21 @@
+.posts{display:grid;gap:28px;padding-bottom:72px}
+.post{display:grid;grid-template-columns:260px 1fr;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--bg) 75%,transparent)}
+.cover{min-height:200px;background:linear-gradient(140deg,#a9b89a,#d9cbe3) center/cover}.post>div:last-child{padding:26px 30px}.post h2{font-size:1.5rem;margin-bottom:12px}
+@media(max-width:760px){.post{grid-template-columns:1fr}}
+#q{width:100%;padding:13px 22px;border:2px solid var(--line);border-radius:40px;font:inherit;background:var(--bg);color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 28px}
+.tags button{font:inherit;font-size:.95rem;padding:5px 16px;border-radius:40px;border:1px solid var(--head);background:none;color:var(--head);cursor:pointer}
+.tags button[aria-pressed="true"]{background:#5b3a6e;border-color:#5b3a6e;color:#fbf7ee}
+.tags button:focus-visible,#q:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.post[hidden]{display:none}.mine{font-size:.85rem;color:var(--deep);margin-top:12px}
+#menu{position:relative;display:inline-block;border:0;padding:0;margin:14px 0 24px}
+#menu summary{border:1px solid var(--head);border-radius:40px;padding:7px 20px;margin:0}
+.panel{position:absolute;z-index:3;top:calc(100% + 6px);left:0;width:260px;padding:12px 18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0003}
+#tags{display:block;margin:0;max-height:260px;overflow:auto}#tags label{display:flex;gap:10px;padding:5px 0;cursor:pointer}input[type=checkbox]{accent-color:#5b3a6e}
+#clear{margin-top:8px;border:0;background:none;color:var(--head);font:inherit;text-decoration:underline;cursor:pointer}
+#menu summary{list-style:none}#menu summary::-webkit-details-marker{display:none}
+#menu summary::after{content:"";display:inline-block;width:8px;height:8px;margin-left:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+#menu[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.post{cursor:pointer}.post:hover{border-color:var(--head)}.post h2 a{text-decoration:none}
+#reader{max-width:720px;margin:auto;padding:40px 0 72px}#reader .cover{height:280px;border-radius:20px;margin:24px 0}#reader p{margin-bottom:18px}#reader h1{font-size:clamp(2rem,5vw,2.8rem)}
+main.reading>:not(#reader){display:none}
