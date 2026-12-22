@@ -1,5 +1,5 @@
 :root{--cream:#fbf7ee;--beige:#efe4d0;--sage:#a9b89a;--deep:#46563f;--plum:#5b3a6e;--lilac:#d9cbe3;--ink:#2f2a33;--bg:var(--cream);--soft:var(--beige);--head:var(--plum);--line:#d8ccb4}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#211e24;--soft:#2b2830;--ink:#eee8dc;--head:#cfb4e2;--deep:#bccbae;--line:#47414d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#211e24;--soft:#2b2830;--ink:#eee8dc;--head:#cfb4e2;--deep:#bccbae;--line:#47414d}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{background:var(--bg);color:var(--ink);font:17px/1.65 Figtree,system-ui,sans-serif}
@@ -36,3 +36,12 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 footer{color:var(--ink);border-top:1px solid var(--line)}footer h2,footer a{color:var(--head)}
 nav{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px)}
 footer{background:rgba(169,184,154,.45)}
+.arch{position:relative;background:none;border-radius:0;padding:0;width:calc(100% - 44px);max-width:360px;justify-self:center;align-self:center;margin:22px 0 60px}
+.arch:before,.arch:after{content:"";position:absolute;inset:0;border-radius:12px}
+.arch:before{background:#a9b89a;transform:translate(22px,22px)}
+.arch:after{border:3px solid var(--head);transform:translate(-20px,-20px);z-index:2;pointer-events:none}
+.arch img{position:relative;z-index:1;aspect-ratio:4/5;border-radius:12px}
+.mode{font:inherit;font-size:.95rem;cursor:pointer;padding:2px 14px;border-radius:40px;border:1px solid var(--head);background:none;color:var(--head)}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+details:not(#menu)>summary::after{content:"";display:inline-block;width:8px;height:8px;margin-left:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+details:not(#menu)[open]>summary::after{transform:translateY(1px) rotate(225deg)}

@@ -1,6 +1,6 @@
 (()=>{
 const c=document.getElementById("sky"),x=c.getContext("2d"),R=Math.random;
-const still=matchMedia("(prefers-reduced-motion:reduce)"),dark=matchMedia("(prefers-color-scheme:dark)");
+const still=matchMedia("(prefers-reduced-motion:reduce)"),dark={get matches(){return document.documentElement.dataset.theme==="dark"}};
 let W,H,D,stars=[],shots=[],next=1,last=0,t=0,id;
 function size(){
   const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
@@ -27,6 +27,6 @@ function draw(now){
   id=still.matches?0:requestAnimationFrame(draw);
 }
 function start(){cancelAnimationFrame(id);id=requestAnimationFrame(draw)}
-addEventListener("resize",()=>{size();start()});still.onchange=start;dark.onchange=start;
+addEventListener("resize",()=>{size();start()});still.onchange=start;new MutationObserver(start).observe(document.documentElement,{attributeFilter:["data-theme"]});
 size();start();
 })();
