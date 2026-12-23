@@ -39,24 +39,3 @@ Then open `http://localhost:8000/`. The blog is at
 
 Keep asset and script names in sync with their `href` and `src` references in
 the HTML.
-
-## Manage blog posts
-
-Blog posts are stored as `.post` articles in `Blogs/blogs.html`. The in-browser
-editor in `Blogs/write.html` reads and updates that file through the GitHub
-Contents API. To publish or edit a post:
-
-1. Open the editor.
-2. Paste a GitHub fine-grained personal access token with read and write
-   contents access to `RiaAmmu/RiaAmmu.github.io`.
-3. Optionally choose **Remember the token on this device** to store it in
-   browser `localStorage`.
-4. Use **Preview**, **Publish**, or **Load my posts** to preview, add, edit,
-   or delete posts.
-
-The token is only sent to `api.github.com` and is not stored in the repository.
-Draft text and the remembered token are kept in browser `localStorage`.
-
-To edit posts manually, preserve each article's `data-slug` value and keep the
-cover, summary, tags, and `.full` article body within the existing `.post`
-structure.
