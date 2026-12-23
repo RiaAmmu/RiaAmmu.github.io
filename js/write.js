@@ -8,14 +8,22 @@ let editing=null; // {slug, date} while changing an old post
 // draft is saved as you type
 try{const d=JSON.parse(store("draft")||"{}");fields.forEach(f=>$(f).value=d[f]||"")}catch(e){}
 fields.forEach(f=>$(f).addEventListener("input",()=>!editing&&store("draft",JSON.stringify(Object.fromEntries(fields.map(k=>[k,$(k).value]))))));
-$("token").value=store("token")||"";$("keep").checked=!!store("token");
-$("keep").onchange=()=>{if(!$("keep").checked)store("token",null)};
+const session=v=>{try{if(v===undefined)return sessionStorage.getItem("token");v===null?sessionStorage.removeItem("token"):sessionStorage.setItem("token",v)}catch(e){}};
 
 const toHtml=t=>t.trim().split(/\n\s*\n/).map(b=>b.startsWith("## ")?`<h3>${esc(b.slice(3))}</h3>`:`<p>${esc(b).replace(/\n/g,"<br>")}</p>`).join("");
 const date=()=>new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
 const tagList=()=>[...new Set($("tags").value.split(",").map(t=>t.trim()).filter(Boolean))].join(" · ");
 
-$("see").onclick=()=>{$("preview").innerHTML=`<p class="when">${editing?esc(editing.date):date()}</p><h2>${esc($("title").value)}</h2><p>${esc(tagList())}</p><p class="lead">${esc($("summary").value)}</p>${toHtml($("body").value)}`};
+function render(){
+  const has=fields.some(f=>$(f).value.trim());
+  $("preview").innerHTML=has?`<p class="when">${editing?esc(editing.date):date()}</p><h2>${esc($("title").value)}</h2><p>${esc(tagList())}</p><p class="lead">${esc($("summary").value)}</p>${$("body").value.trim()?toHtml($("body").value):""}`:"<p>Your preview appears here as you type.</p>";
+}
+fields.forEach(f=>$(f).addEventListener("input",render));
+function tab(name){
+  $("preview").hidden=name!=="preview";$("list").hidden=name!=="posts";
+  for(const t of ["preview","posts"])$("tab-"+t).setAttribute("aria-pressed",t===name);
+}
+$("tab-preview").onclick=()=>tab("preview");$("tab-posts").onclick=()=>tab("posts");
 
 const decode=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 const encode=s=>{let bin="";new TextEncoder().encode(s).forEach(x=>bin+=String.fromCharCode(x));return btoa(bin)};
@@ -23,7 +31,7 @@ const encode=s=>{let bin="";new TextEncoder().encode(s).forEach(x=>bin+=String.f
 const MARK='<div class="posts">';
 const say=m=>$("status").textContent=m;
 const restore=()=>{let d={};try{d=JSON.parse(store("draft")||"{}")}catch(e){}fields.forEach(f=>$(f).value=d[f]||"")};
-function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;$("preview").innerHTML=""}
+function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;render()}
 $("cancel").onclick=()=>{stopEdit();say("Edit cancelled.")};
 
 async function github(options){
@@ -32,7 +40,6 @@ async function github(options){
   const headers={Authorization:`Bearer ${token}`,Accept:"application/vnd.github+json"};
   const r=await fetch(API,{headers,cache:"no-store",...options});
   if(!r.ok)throw new Error(`GitHub returned error ${r.status}. Check that the token has Contents: Read and write, then try again.`);
-  if($("keep").checked)store("token",token);
   return r.json();
 }
 async function read(){
@@ -76,7 +83,7 @@ async function edit(slug){
   $("tags").value=post.querySelector(".mine").textContent.split(" · ").join(", ");
   $("summary").value=post.querySelector("h2 + p").textContent;
   $("body").value=blocks.map(e=>(e.tagName==="H3"?"## ":"")+text(e)).join("\n\n");
-  $("send").textContent="Save changes";$("cancel").hidden=false;$("preview").innerHTML="";
+  $("send").textContent="Save changes";$("cancel").hidden=false;render();tab("preview");
   say("Editing this post. The date and link stay the same.");scrollTo(0,0);
 }
 async function remove(slug,title){
@@ -86,7 +93,21 @@ async function remove(slug,title){
   if(editing&&editing.slug===slug)stopEdit();
   list(next);say("Deleted. Your blog updates in a few minutes.");
 }
-$("load").onclick=()=>run(async()=>{list((await read()).html);say("Posts loaded.")});
+const unlock=()=>run(async()=>{
+  list((await read()).html);
+  const token=$("token").value.trim();
+  session(token);store("token",$("keep").checked?token:null);
+  $("lock").hidden=true;$("app").hidden=false;render();say("");
+});
+$("unlock").onclick=unlock;
+$("token").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+$("relock").onclick=()=>{
+  if(editing)stopEdit();
+  session(null);store("token",null);$("token").value="";$("keep").checked=false;$("list").textContent="";
+  $("app").hidden=true;$("lock").hidden=false;say("Locked.");
+};
+$("token").value=session()||store("token")||"";$("keep").checked=!!store("token");
+if($("token").value)unlock();
 
 $("send").onclick=()=>{
   const needed=editing?["title","tags","summary"]:fields;

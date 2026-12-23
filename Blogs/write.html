@@ -5,14 +5,20 @@
 <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/write.css">
 <script src="../js/theme.js"></script></head><body>
 <nav><div class="w"><b>Ria Ammu</b><div><a href="blogs.html">All posts</a><a href="../index.html">Portfolio</a></div></div></nav>
-<main class="w editor"><h1>Write a post</h1>
+<main class="w editor">
+<section id="lock"><h1>Unlock the editor</h1>
+<label>GitHub access token<input id="token" type="password" autocomplete="off"></label>
+<label class="check"><input id="keep" type="checkbox"> Remember the token on this device</label>
+<p><button type="button" class="btn" id="unlock">Unlock</button></p></section>
+<p id="status" role="status"></p>
+<div id="app" hidden>
+<div><h1>Write a post</h1>
 <label>Title<input id="title"></label>
 <label>Tags, separated by commas<input id="tags" placeholder="Oracle, Technology"></label>
 <label>Short summary<textarea id="summary" rows="2"></textarea></label>
-<label>Article (leave a blank line between paragraphs; start a line with ## for a subheading)<textarea id="body" rows="14"></textarea></label>
-<label>GitHub access token<input id="token" type="password" autocomplete="off"></label>
-<label class="check"><input id="keep" type="checkbox"> Remember the token on this device</label>
-<p><button type="button" class="btn alt" id="cancel" hidden>Cancel edit</button><button type="button" class="btn alt" id="see">Preview</button><button type="button" class="btn" id="send">Publish</button></p>
-<p id="status" role="status"></p><div id="preview"></div>
-<h2 style="margin-top:48px">Your posts</h2><p><button type="button" class="btn alt" id="load">Load my posts</button></p><ul id="list"></ul></main>
+<label>Article (blank line between paragraphs; start a line with ## for a subheading)<textarea id="body" rows="14"></textarea></label>
+<p><button type="button" class="btn" id="send">Publish</button><button type="button" class="btn alt" id="cancel" hidden>Cancel edit</button></p></div>
+<aside><div class="bar"><button type="button" id="tab-preview" aria-pressed="true">Preview</button><button type="button" id="tab-posts" aria-pressed="false">My posts</button><button type="button" id="relock">Lock</button></div>
+<div id="preview"></div><ul id="list" hidden></ul></aside>
+</div></main>
 <script src="../js/write.js"></script></body></html>
