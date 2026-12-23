@@ -23,6 +23,10 @@ function tab(name){
   $("preview").hidden=name!=="preview";$("list").hidden=name!=="posts";
   for(const t of ["preview","posts"])$("tab-"+t).setAttribute("aria-pressed",t===name);
 }
+$("clear").onclick=()=>{
+  if(!fields.some(f=>$(f).value.trim())||!confirm("Clear this draft? This cannot be undone."))return;
+  store("draft",null);fields.forEach(f=>$(f).value="");render();say("Draft cleared.");
+};
 $("tab-preview").onclick=()=>tab("preview");$("tab-posts").onclick=()=>tab("posts");
 
 const decode=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,"")),c=>c.charCodeAt(0)));
@@ -31,7 +35,7 @@ const encode=s=>{let bin="";new TextEncoder().encode(s).forEach(x=>bin+=String.f
 const MARK='<div class="posts">';
 const say=m=>$("status").textContent=m;
 const restore=()=>{let d={};try{d=JSON.parse(store("draft")||"{}")}catch(e){}fields.forEach(f=>$(f).value=d[f]||"")};
-function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;render()}
+function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;$("clear").hidden=false;render()}
 $("cancel").onclick=()=>{stopEdit();say("Edit cancelled.")};
 
 async function github(options){
@@ -83,7 +87,7 @@ async function edit(slug){
   $("tags").value=post.querySelector(".mine").textContent.split(" · ").join(", ");
   $("summary").value=post.querySelector("h2 + p").textContent;
   $("body").value=blocks.map(e=>(e.tagName==="H3"?"## ":"")+text(e)).join("\n\n");
-  $("send").textContent="Save changes";$("cancel").hidden=false;render();tab("preview");
+  $("send").textContent="Save changes";$("cancel").hidden=false;$("clear").hidden=true;render();tab("preview");
   say("Editing this post. The date and link stay the same.");scrollTo(0,0);
 }
 async function remove(slug,title){
@@ -107,7 +111,8 @@ $("relock").onclick=()=>{
   $("app").hidden=true;$("lock").hidden=false;say("Locked.");
 };
 $("token").value=session()||store("token")||"";$("keep").checked=!!store("token");
-if($("token").value)unlock();
+// already have a token: go straight to the editor, and show the unlock screen only if it fails
+if($("token").value){$("lock").hidden=true;unlock().then(()=>{if($("app").hidden)$("lock").hidden=false})}
 
 $("send").onclick=()=>{
   const needed=editing?["title","tags","summary"]:fields;
