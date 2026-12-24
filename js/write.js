@@ -15,7 +15,7 @@ const date=()=>new Date().toLocaleDateString("en-US",{month:"long",day:"numeric"
 const tagList=()=>[...new Set($("tags").value.split(",").map(t=>t.trim()).filter(Boolean))].join(" · ");
 
 function render(){
-  const has=fields.some(f=>$(f).value.trim());
+  const has=["title","body"].some(f=>$(f).value.trim());
   $("preview").innerHTML=has?`<p class="when">${editing?esc(editing.date):date()}</p><h2>${esc($("title").value)}</h2><p>${esc(tagList())}</p><p class="lead">${esc($("summary").value)}</p>${$("body").value.trim()?toHtml($("body").value):""}`:"<p>Your preview appears here as you type.</p>";
 }
 fields.forEach(f=>$(f).addEventListener("input",render));
@@ -33,9 +33,17 @@ const decode=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,""
 const encode=s=>{let bin="";new TextEncoder().encode(s).forEach(x=>bin+=String.fromCharCode(x));return btoa(bin)};
 
 const MARK='<div class="posts">';
-const say=m=>$("status").textContent=m;
+let timer;
+// success messages fade; errors stay until closed; "Working…" stays until replaced
+function say(m,error){
+  const t=$("status");clearTimeout(timer);
+  t.querySelector("span").textContent=m;t.hidden=!m;
+  t.classList.toggle("error",!!error);t.querySelector("button").hidden=!error;
+  if(m&&!error&&m!=="Working…")timer=setTimeout(()=>t.hidden=true,4000);
+}
+$("status").querySelector("button").onclick=()=>say("");
 const restore=()=>{let d={};try{d=JSON.parse(store("draft")||"{}")}catch(e){}fields.forEach(f=>$(f).value=d[f]||"")};
-function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;$("clear").hidden=false;render()}
+function stopEdit(){editing=null;restore();$("send").textContent="Publish";$("cancel").hidden=true;$("clear").hidden=false;$("required").textContent="All fields are required.";render()}
 $("cancel").onclick=()=>{stopEdit();say("Edit cancelled.")};
 
 async function github(options){
@@ -75,7 +83,7 @@ function list(html){
 }
 async function run(task){
   document.querySelectorAll("main button").forEach(b=>b.disabled=true);
-  try{say("Working…");await task()}catch(e){say(e.message)}
+  try{say("Working…");await task()}catch(e){say(e.message,true)}
   document.querySelectorAll("main button").forEach(b=>b.disabled=false);
 }
 async function edit(slug){
@@ -87,7 +95,7 @@ async function edit(slug){
   $("tags").value=post.querySelector(".mine").textContent.split(" · ").join(", ");
   $("summary").value=post.querySelector("h2 + p").textContent;
   $("body").value=blocks.map(e=>(e.tagName==="H3"?"## ":"")+text(e)).join("\n\n");
-  $("send").textContent="Save changes";$("cancel").hidden=false;$("clear").hidden=true;render();tab("preview");
+  $("send").textContent="Save changes";if(!blocks.length)$("required").textContent="All fields are required, except Article for this older post.";$("cancel").hidden=false;$("clear").hidden=true;render();tab("preview");
   say("Editing this post. The date and link stay the same.");scrollTo(0,0);
 }
 async function remove(slug,title){
@@ -116,7 +124,7 @@ if($("token").value){$("lock").hidden=true;unlock().then(()=>{if($("app").hidden
 
 $("send").onclick=()=>{
   const needed=editing?["title","tags","summary"]:fields;
-  if(needed.some(f=>!$(f).value.trim())||!tagList())return say("Fill in the title, tags, summary and article first.");
+  if(needed.some(f=>!$(f).value.trim())||!tagList())return say("Fill in all fields first.",true);
   if(!confirm(editing?"Save these changes to your live site?":"Publish this post to your live site?"))return;
   run(async()=>{
     const {html,sha}=await read(),title=$("title").value.trim();

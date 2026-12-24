@@ -12,3 +12,10 @@ aside{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto;padd
 .bar{display:flex;gap:8px;margin-bottom:16px}.bar button{font:inherit;cursor:pointer;padding:4px 16px;border-radius:40px;border:1px solid var(--head);background:none;color:var(--head)}
 .bar button[aria-pressed="true"]{background:#5b3a6e;color:#fbf7ee}#relock{margin-left:auto}#list span{flex:1 1 100%}
 @media(max-width:860px){#app{grid-template-columns:1fr}aside{position:static;max-height:none}}
+#status{position:fixed;z-index:10;right:24px;bottom:24px;display:flex;align-items:center;gap:14px;max-width:380px;padding:14px 20px;border-radius:12px;background:var(--bg);border:1px solid var(--line);border-left:6px solid #a9b89a;box-shadow:0 10px 30px #0004}
+#status.error{border-left-color:#c0564b}#status[hidden],#status button[hidden]{display:none}
+#status button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#required,.hint{font-size:.9rem;color:var(--deep)}.hint{margin-top:-12px;margin-bottom:18px}
+@media(max-width:600px){#status{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:none}}
+/* toast at top centre, just below the top bar */
+#status{top:calc(72px + env(safe-area-inset-top,0px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 24px))}

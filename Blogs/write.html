@@ -10,13 +10,15 @@
 <label>GitHub access token<input id="token" type="password" autocomplete="off"></label>
 <label class="check"><input id="keep" type="checkbox"> Remember the token on this device</label>
 <p><button type="button" class="btn" id="unlock">Unlock</button></p></section>
-<p id="status" role="status"></p>
+<div id="status" hidden><span role="status"></span><button type="button" aria-label="Dismiss message">✕</button></div>
 <div id="app" hidden>
 <div><h1>Write a post</h1>
+<p id="required">All fields are required.</p>
 <label>Title<input id="title"></label>
 <label>Tags, separated by commas<input id="tags" placeholder="Oracle, Technology"></label>
 <label>Short summary<textarea id="summary" rows="2"></textarea></label>
-<label>Article (blank line between paragraphs; start a line with ## for a subheading)<textarea id="body" rows="14"></textarea></label>
+<label>Article<textarea id="body" rows="14" placeholder="Leave a blank line between paragraphs. Start a line with ## for a subheading."></textarea></label>
+<p class="hint">## at the start of a line makes a subheading.</p>
 <p><button type="button" class="btn" id="send">Publish</button><button type="button" class="btn alt" id="clear">Clear draft</button><button type="button" class="btn alt" id="cancel" hidden>Cancel edit</button></p></div>
 <aside><div class="bar"><button type="button" id="tab-preview" aria-pressed="true">Preview</button><button type="button" id="tab-posts" aria-pressed="false">My posts</button><button type="button" id="relock">Lock</button></div>
 <div id="preview"></div><ul id="list" hidden></ul></aside>
